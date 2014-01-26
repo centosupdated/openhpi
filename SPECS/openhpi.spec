@@ -3,7 +3,7 @@
 Summary:        Hardware Platform Interface library and tools
 Name:           openhpi
 Version:        3.2.1
-Release:        2%{?dist}
+Release:        4%{?dist}
 License:        BSD
 Group:          System Environment/Base
 URL:            http://www.openhpi.org
@@ -141,6 +141,12 @@ make check
 
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.2.1-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.2.1-3
+- Mass rebuild 2013-12-27
+
 * Fri Aug 23 2013 Dan Horák <dan[at]danny.cz> - 3.2.1-2
 - enable hardened build (#955180)
 - backport IPv6 support for OA SOAP plugin
