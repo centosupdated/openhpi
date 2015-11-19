@@ -2,16 +2,22 @@
 
 Summary:        Hardware Platform Interface library and tools
 Name:           openhpi
-Version:        3.2.1
-Release:        4%{?dist}
+Version:        3.4.0
+Release:        2%{?dist}
 License:        BSD
 Group:          System Environment/Base
 URL:            http://www.openhpi.org
 Source0:        http://downloads.sourceforge.net/%{name}/%{name}-%{version}.tar.gz
 # convert from initscript to systemd unit
-Patch0:         %{name}-3.2.1-systemd.patch
-# https://sourceforge.net/p/openhpi/bugs/1808/
-Patch1:         %{name}-3.2.1-ipv6.patch
+Patch0:         %{name}-3.4.0-systemd.patch
+# https://sourceforge.net/p/openhpi/bugs/1807/
+Patch1:         %{name}-3.4.0-docs.patch
+# https://sourceforge.net/p/openhpi/bugs/1850/
+Patch2:         %{name}-3.4.0-man.patch
+# https://sourceforge.net/p/openhpi/bugs/1881/
+Patch3:         %{name}-3.4.0-hpisettime.patch
+# https://sourceforge.net/p/openhpi/bugs/1834/
+Patch4:         %{name}-3.4.0-accept.patch
 BuildRequires:  libsysfs-devel
 BuildRequires:  net-snmp-devel
 BuildRequires:  OpenIPMI-devel
@@ -23,6 +29,7 @@ BuildRequires:  libxml2-devel
 BuildRequires:  docbook-utils
 BuildRequires:  libuuid-devel
 BuildRequires:  systemd
+BuildRequires:  autoconf automake libtool
 Requires(post):         systemd
 Requires(preun):        systemd
 Requires(postun):       systemd
@@ -65,11 +72,15 @@ The development libraries and header files for the OpenHPI project.
 %prep
 %setup -q
 %patch0 -p1 -b .systemd
-%patch1 -p1 -b .ipv6
+%patch1 -p1 -b .docs
+%patch2 -p1 -b .man
+%patch3 -p1 -b .hpisettime
+%patch4 -p1 -b .accept
 # workaround dependecies between manually modified autotooled files
-touch aclocal.m4
-touch config.h.in
-touch configure
+#touch aclocal.m4
+#touch config.h.in
+#touch configure
+autoreconf -vif
 
 # fix permissions
 chmod a-x plugins/simulator/*.[ch]
@@ -78,7 +89,7 @@ chmod a-x clients/*.[ch]
 
 %build
 export CFLAGS="$RPM_OPT_FLAGS -fno-strict-aliasing"
-%configure --disable-static --with-systemdsystemunitdir=%{_unitdir}
+%configure --disable-static --with-systemdsystemunitdir=%{_unitdir} --docdir=%{_datadir}/doc/%{name}-%{version}
 
 # Don't use rpath!
 sed -i 's|^hardcode_libdir_flag_spec=.*|hardcode_libdir_flag_spec=""|g' libtool
@@ -89,7 +100,7 @@ make %{?_smp_mflags}
 
 %install
 mkdir -p $RPM_BUILD_ROOT%{_sysconfdir}/%{name}
-mkdir -p -m1777 $RPM_BUILD_ROOT%{_var}/lib/%{name}
+mkdir -p -m1755 $RPM_BUILD_ROOT%{_var}/lib/%{name}
 make install DESTDIR=$RPM_BUILD_ROOT
 
 rm -rf $RPM_BUILD_ROOT/%{_libdir}/*.la
@@ -122,7 +133,7 @@ make check
 %config(noreplace) %{_sysconfdir}/%{name}/%{name}client.conf
 %config(noreplace) %{_sysconfdir}/%{name}/simulation.data
 %{_unitdir}/openhpid.service
-%attr(1777,root,root) %{_var}/lib/%{name}
+%attr(1755,root,root) %{_var}/lib/%{name}
 %{_bindir}/*
 %{_sbindir}/*
 %{_libdir}/%{name}
@@ -141,6 +152,14 @@ make check
 
 
 %changelog
+* Thu Jun 25 2015 Rafael Fonseca <rdossant@redhat.com> - 3.4.0-2
+- fix /var/lib/openhpi permissions
+- Resolves: rhbz#1063367
+
+* Mon Jun 22 2015 Rafael Fonseca <rdossant@redhat.com> - 3.4.0-1
+- update to 3.4.0 (#1127908)
+- Resolves: rhbz#1127908,rhbz#948461,rhbz#1208127,rhbz#1201827
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.2.1-4
 - Mass rebuild 2014-01-24
 
@@ -204,7 +223,7 @@ make check
 * Sat Jul 25 2009 Fedora Release Engineering <rel-eng@lists.fedoraproject.org> - 2.14.0-4
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_12_Mass_Rebuild
 
-* Wed Jul 14 2009 Dan Horak <dan[at]danny.cz> - 2.14.0-3
+* Wed Jul 15 2009 Dan Horak <dan[at]danny.cz> - 2.14.0-3
 - add BR: libuuid-devel
 
 * Fri Apr 17 2009 Dan Horak <dan[at]danny.cz> - 2.14.0-2
@@ -235,10 +254,10 @@ make check
 * Sat Jul 26 2008 Dan Horak <dan[at]danny.cz> - 2.12.0-1
 - update to 2.12.0
 
-* Thu Jun 27 2008 Dan Horak <dan[at]danny.cz> - 2.11.3-1
+* Thu Jun 26 2008 Dan Horak <dan[at]danny.cz> - 2.11.3-1
 - update to 2.11.3
 
-* Thu Apr 18 2008 Dan Horak <dan[at]danny.cz> - 2.10.2-2
+* Fri Apr 18 2008 Dan Horak <dan[at]danny.cz> - 2.10.2-2
 - enable the sysfs plugin
 - add missing R: for -devel subpackage
 
@@ -320,7 +339,7 @@ make check
 * Mon Jan  9 2006 Peter Jones <pjones@redhat.com> 2.2.1-4
 - Don't use -Werror, it doesn't build with that on ppc64 currently.
 
-* Mon Jan 06 2006 Jesse Keating <jkeating@redhat.com> 2.2.1-3
+* Mon Jan 09 2006 Jesse Keating <jkeating@redhat.com> 2.2.1-3
 - Fix to not use stict-aliasing.
 
 * Wed Jan 04 2006 Radek Vokal <rvokal@redhat.com> 2.2.1-2
