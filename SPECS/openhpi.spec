@@ -1,7 +1,7 @@
 Summary:        Hardware Platform Interface library and tools
 Name:           openhpi
 Version:        3.8.0
-Release:        9%{?dist}
+Release:        10%{?dist}
 License:        BSD
 Group:          System Environment/Base
 URL:            http://www.openhpi.org
@@ -152,6 +152,9 @@ make check
 
 
 %changelog
+* Wed Nov 17 2021 Than Ngo <than@redhat.com> - 3.8.0-10
+- Resolves: #2021827, rebuild with json-c-0.13.1-3
+
 * Wed Oct 10 2018 Than Ngo <than@redhat.com> - 3.8.0-9
 - Resolves: #1637998, docdir should not be versioned
 
